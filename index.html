@@ -65,6 +65,32 @@
       #aiLauncher { left: 14px; right: auto; bottom: calc(65px + env(safe-area-inset-bottom, 0px)); }
       #aiPanel { left: 14px; right: 14px; width: auto; bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
     }
+  
+    @media (max-width: 600px) {
+      /* Keep the page usable at enlarged text and zoom. */
+      body > .topbar { position: relative; top: auto; gap: 6px 10px; padding-block: 8px; }
+      body > .topbar .brand small { letter-spacing: .08em; }
+      body > .topbar #rol-global-tools .rol-global-compact,
+      body > .topbar #rol-global-tools .rol-global-accessibility { flex: 1 1 140px; }
+      body > .topbar #rol-global-tools .rol-global-content,
+      body > .topbar #rol-global-tools .rol-global-translation-status:not([hidden]) {
+        position: static !important; flex: 0 0 100%; width: 100%; max-width: 100%;
+        margin: 0; max-height: none; overflow-wrap: anywhere;
+      }
+      body > .topbar #rol-global-tools .rol-global-content { overflow-y: visible; }
+      body > main.shell { padding-bottom: 36px; }
+      main.shell .tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible; }
+      main.shell .tab { width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; min-height: 44px; }
+      #academy-mobile-help { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: -6px 0 22px; }
+      #academy-mobile-help #aiLauncher,
+      #academy-mobile-help #rol-atlas-launch {
+        position: static !important; inset: auto !important; width: 100% !important; min-width: 0;
+        height: auto; min-height: 44px; padding: 10px 8px !important; border-radius: 12px; box-shadow: none;
+      }
+      #academy-mobile-help #rolMisterLLauncher { grid-column: 1/-1; display: block; min-width: 0; }
+      #aiPanel { bottom: calc(12px + env(safe-area-inset-bottom,0px)); max-height: 75dvh; }
+    }
+    @media (min-width: 601px) { #academy-mobile-help { display: none; } }
   </style>
 </head>
 <body>
@@ -97,6 +123,7 @@
       <button class="tab" data-view="journal">Journal</button>
       <button class="tab" data-view="learn">Learn</button>
     </nav>
+    <div id="academy-mobile-help" aria-label="Learning assistants"></div>
 
     <section class="view active" id="view-overview">
       <div class="section-heading">
@@ -327,5 +354,36 @@
 
 
 <script src="https://rolrichman.github.io/rolyfe-emg/mister-l-launcher.js?v=1" defer></script>
+<script>
+(function(){
+  const media=window.matchMedia("(max-width: 600px)");
+  const dock=document.getElementById("academy-mobile-help");
+  const locations=new Map();
+  function sync(){
+    for(const id of ["aiLauncher","rol-atlas-launch","rolMisterLLauncher"]){
+      const node=document.getElementById(id);
+      if(!node)continue;
+      if(id==="rolMisterLLauncher" && node.shadowRoot && !node.shadowRoot.getElementById("academy-mobile-dock-style")){
+        const style=document.createElement("style");
+        style.id="academy-mobile-dock-style";
+        style.textContent="@media(max-width:600px){#launch{position:static!important;inset:auto!important;transform:none!important;width:100%;min-height:44px;white-space:normal;box-shadow:none!important;box-sizing:border-box}}";
+        node.shadowRoot.append(style);
+      }
+      if(media.matches && node.parentNode!==dock){
+        let marker=locations.get(node);
+        if(!marker){marker=document.createComment("academy assistant original position");node.before(marker);locations.set(node,marker);}
+        dock.append(node);
+      }else if(!media.matches && node.parentNode===dock){
+        const marker=locations.get(node);
+        if(marker?.parentNode){marker.after(node);marker.remove();locations.delete(node);}
+      }
+    }
+  }
+  media.addEventListener("change",sync);
+  document.addEventListener("DOMContentLoaded",sync,{once:true});
+  new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
+  sync();
+})();
+</script>
 </body>
 </html>
