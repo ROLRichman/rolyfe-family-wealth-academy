@@ -104,7 +104,16 @@
   #view-options input,#view-options select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;background:#0b1018;color:#f3f6fa;border:1px solid #35434f;border-radius:10px;padding:9px}
   #view-options .opt-wide{grid-column:1/-1}
   #view-options .opt-tablebox{overflow-x:auto;margin:12px 0}
-  #view-options .opt-table{width:100%;border-collapse:collapse;text-align:center}
+  #view-options .opt-table{width:100%;min-width:860px;border-collapse:collapse;text-align:center}
+  #view-options .opt-tablebox{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;max-width:100%}
+  #view-options .opt-table th{font-size:12px;white-space:normal;line-height:1.3}
+  #view-options .opt-strike{background:#1b2937;font-weight:700}
+  #view-options .opt-money{font-size:12px;font-weight:700;white-space:nowrap}
+  #view-options .opt-money[data-money=ITM]{color:#8cf1b8}
+  #view-options .opt-money[data-money=ATM]{color:#ffd66d}
+  #view-options .opt-money[data-money=OTM]{color:#c1c9d5}
+  .opt-market-link{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:44px;white-space:normal}
+  #view-options .opt-unavailable{color:#a4acb6}
   #view-options .opt-table th,#view-options .opt-table td{border-bottom:1px solid #2c3742;padding:6px}
   #view-options .opt-choice,#view-options .opt-small{color:#b9f6db;background:#112d26;border:1px solid #3e7361;border-radius:9px;min-height:44px;padding:7px 10px;cursor:pointer}
   #view-options .opt-choice[aria-pressed=true]{background:#37eaa0;color:#07140f}
@@ -256,6 +265,7 @@
   <div class="advanced-actions">
     <button class="primary-btn" id="openChart" type="button">Open Pop-up Chart</button>
     <button class="primary-btn" id="openEmbeddedOptions" data-jump="options" type="button">Open Options Lab</button>
+    <a class="primary-btn opt-market-link" id="openMarketOptions" href="https://www.nasdaq.com/market-activity/stocks/axp/option-chain" target="_blank" rel="noopener noreferrer">Open Nasdaq Options Chain ↗</a>
   </div>
 </section>
 
@@ -305,6 +315,8 @@
       <div class="opt-layout">
         <article class="panel opt-card">
           <h3>Options chain</h3>
+          <a class="primary-btn opt-market-link" id="optMarketLink" href="https://www.nasdaq.com/market-activity/stocks/axp/option-chain" target="_blank" rel="noopener noreferrer">View Nasdaq market options chain ↗</a>
+          <p class="small-note">Compare actual market listings in a separate tab. The practice chain below remains hypothetical.</p>
           <form id="optScenario" class="opt-fields">
             <label>Symbol<input id="optSymbol" value="AXP" maxlength="12" required></label>
             <label>Hypothetical underlying ($)<input id="optSpot" type="number" min=".01" max="100000" step=".01" value="100" required></label>
@@ -313,7 +325,9 @@
             <button class="primary-btn opt-wide" type="submit">Build practice chain</button>
           </form>
           <p class="small-note">Illustrative theoretical premiums per share; zero interest and dividends assumed. Select a call or put to prepare a virtual ticket.</p>
-          <div class="opt-tablebox"><table class="opt-table"><thead><tr><th>Call ($)</th><th>Strike ($)</th><th>Put ($)</th></tr></thead><tbody id="optChain"></tbody></table></div>
+          <p class="small-note"><strong>ITM</strong> — in the money · <strong>ATM</strong> — at the money · <strong>OTM</strong> — out of the money. Swipe horizontally to view all columns.</p>
+          <div class="opt-tablebox" tabindex="0" role="region" aria-label="Scrollable practice options chain"><table class="opt-table"><thead><tr><th scope="col">Call volume</th><th scope="col">Call OI</th><th scope="col">Call moneyness</th><th scope="col">Call premium ($)</th><th scope="col" class="opt-strike">Strike ($)</th><th scope="col">Put premium ($)</th><th scope="col">Put moneyness</th><th scope="col">Put volume</th><th scope="col">Put OI</th></tr></thead><tbody id="optChain"></tbody></table></div>
+          <p class="small-note">Volume = contracts traded during a session. OI = open interest, or outstanding contracts. Neither counts individual people. “—” means market data is not connected; use the Nasdaq link for real market figures.</p>
           <p id="optChainStatus" class="small-note" role="status"></p>
           <h3>Practice ticket</h3>
           <form id="optTicket" class="opt-fields">
@@ -478,8 +492,16 @@
   function premium(s,k,t,v,type){const d1=(Math.log(s/k)+v*v*t/2)/(v*Math.sqrt(t)),d2=d1-v*Math.sqrt(t);return Math.max(0,type==='Call'?s*cdf(d1)-k*cdf(d2):k*cdf(-d2)-s*cdf(-d1));}
   function button(label,fn,cls='opt-small'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b;}
   function line(parent,text){const r=document.createElement('div');r.className='opt-row';const span=document.createElement('span');span.textContent=text;r.append(span);parent.append(r);return r;}
-  function selectContract(type,strike,p,b){selected={...scenario,type,strike};$('optSelected').textContent=selected.symbol+' · '+type+' · '+money(strike)+' strike · '+selected.days+' days';$('optPremium').value=Math.max(.01,p).toFixed(2);document.querySelectorAll('#optChain button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));risk();}
-  function build(){const symbol=sym('optSymbol'),spot=num('optSpot'),days=num('optDays'),vol=num('optVol');if(!validSymbol(symbol)||!(spot>0&&spot<=100000&&Number.isInteger(days)&&days>=1&&days<=365&&vol>=1&&vol<=300)){ $('optChainStatus').textContent='Enter valid scenario values.';return;}scenario={symbol,spot,days,vol};selected=null;$('optSelected').textContent='Select a contract in the chain.';$('optPremium').value='';const tbody=$('optChain');tbody.replaceChildren();const interval=Math.max(.01,Math.round(spot*.05*100)/100);for(let i=-3;i<=3;i++){const strike=Math.max(.01,Math.round((spot+i*interval)*100)/100);const row=tbody.insertRow();for(const type of ['Call','Strike','Put']){const td=row.insertCell();if(type==='Strike'){td.textContent=money(strike);continue;}const p=Math.round(premium(spot,strike,days/365,vol/100,type)*100)/100;const b=button(money(p),()=>selectContract(type,strike,p,b),'opt-choice');b.setAttribute('aria-label','Select '+type+' at '+money(strike)+' strike, modeled premium '+money(p));b.setAttribute('aria-pressed','false');td.append(b);}}
+  function selectContract(type,strike,p,b){selected={...scenario,type,strike};$('optSelected').textContent=selected.symbol+' · '+type+' · '+money(strike)+' strike · '+moneyness(type,selected.spot,strike)+' · '+selected.days+' days';$('optPremium').value=Math.max(.01,p).toFixed(2);document.querySelectorAll('#optChain button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));risk();}
+  function moneyness(type,spot,strike){if(Math.abs(spot-strike)<.005)return 'ATM';return (type==='Call'?spot>strike:spot<strike)?'ITM':'OTM';}
+  function setMarketLinks(){const ticker=sym('optSymbol');const stock=($('symbol')?.value||ticker).trim().toUpperCase();const url=t=>validSymbol(t)?'https://www.nasdaq.com/market-activity/stocks/'+encodeURIComponent(t.toLowerCase())+'/option-chain':'https://www.nasdaq.com/market-activity/quotes/option-chain';$('optMarketLink').href=url(ticker);$('openMarketOptions').href=url(stock);}
+  function build(){const symbol=sym('optSymbol'),spot=num('optSpot'),days=num('optDays'),vol=num('optVol');setMarketLinks();if(!validSymbol(symbol)||!(spot>0&&spot<=100000&&Number.isInteger(days)&&days>=1&&days<=365&&vol>=1&&vol<=300)){ $('optChainStatus').textContent='Enter valid scenario values.';return;}scenario={symbol,spot,days,vol};selected=null;$('optSelected').textContent='Select a contract in the chain.';$('optPremium').value='';const tbody=$('optChain');tbody.replaceChildren();const interval=Math.max(.01,Math.round(spot*.05*100)/100);
+    for(let i=-3;i<=3;i++){const strike=Math.max(.01,Math.round((spot+i*interval)*100)/100),row=tbody.insertRow();
+      function unavailable(){const td=row.insertCell();td.textContent='—';td.className='opt-unavailable';td.title='Market data not connected';}
+      function label(type){const td=row.insertCell(),m=moneyness(type,spot,strike);td.textContent=m;td.className='opt-money';td.dataset.money=m;td.title=({ITM:'In the money',ATM:'At the money',OTM:'Out of the money'})[m];}
+      function choice(type){const td=row.insertCell(),p=Math.round(premium(spot,strike,days/365,vol/100,type)*100)/100;const b=button(money(p),()=>selectContract(type,strike,p,b),'opt-choice');b.setAttribute('aria-label','Select '+type+' at '+money(strike)+' strike, '+moneyness(type,spot,strike)+', modeled premium '+money(p));b.setAttribute('aria-pressed','false');td.append(b);}
+      unavailable();unavailable();label('Call');choice('Call');const center=row.insertCell();center.className='opt-strike';center.textContent=money(strike);choice('Put');label('Put');unavailable();unavailable();
+    }
     $('optChainStatus').textContent=symbol+' · hypothetical '+money(spot)+' · '+days+' days · '+vol+'% assumed volatility';risk();}
   function risk(){const q=num('optQty'),p=num('optPremium'),valid=selected&&Number.isInteger(q)&&q>0&&q<=1000&&p>=.01&&p<=100000;const cost=Math.round(q*p*100*100)/100;$('optSubmit').disabled=!valid||cost>state.cash;$('optRisk').textContent=valid?'Maximum premium loss: '+money(cost)+' · Expiry break-even: '+money(selected.type==='Call'?selected.strike+p:selected.strike-p)+(cost>state.cash?' · Insufficient virtual cash.':''):'Choose a contract and valid premium/quantity.';}
   function renderPositions(){ $('optCash').textContent=money(state.cash);const root=$('optPositions');root.replaceChildren();if(!state.positions.length)line(root,'No open practice contracts.');state.positions.forEach((p,i)=>{const row=line(root,p.symbol+' '+p.type+' '+money(p.strike)+' · '+p.days+' days at entry · '+p.qty+' contract(s) · Entry '+money(p.premium));const input=document.createElement('input');input.type='number';input.min='0';input.max='100000';input.step='.01';input.placeholder='Exit premium';input.setAttribute('aria-label','Hypothetical exit premium per share');row.append(input,button('Close practice',()=>{const v=Number(input.value);if(input.value===''||!Number.isFinite(v)||v<0||v>100000){$('optMessage').textContent='Enter a valid hypothetical exit premium.';return;}const proceeds=Math.round(v*p.qty*100*100)/100;state.cash=Math.round((state.cash+proceeds)*100)/100;state.positions.splice(i,1);state.history.unshift({...p,exit:v,pnl:Math.round((proceeds-p.cost)*100)/100,closed:new Date().toISOString()});$('optMessage').textContent='Simulated position closed.';save();renderPositions();risk();}));});const history=$('optHistory');history.replaceChildren();if(!state.history.length)line(history,'No closed trades.');state.history.forEach(p=>line(history,p.symbol+' '+p.type+' '+money(p.strike)+' · Practice P/L '+money(p.pnl)+' · '+new Date(p.closed).toLocaleDateString()));}
@@ -493,10 +515,13 @@
   $('optTicket').addEventListener('submit',e=>{e.preventDefault();risk();if($('optSubmit').disabled)return;const qty=num('optQty'),premium=num('optPremium'),cost=Math.round(qty*premium*100*100)/100;state.cash=Math.round((state.cash-cost)*100)/100;state.positions.push({...selected,qty,premium,cost,opened:new Date().toISOString()});$('optMessage').textContent='Virtual purchase recorded. No order sent.';save();renderPositions();risk();});
   $('optWatchForm').addEventListener('submit',e=>{e.preventDefault();const symbol=sym('optWatchSymbol'),price=num('optWatchPrice'),ref=num('optWatchRef');if(!validSymbol(symbol)||!(price>0&&price<=100000&&ref>0&&ref<=100000)){$('optWatchStatus').textContent='Enter a valid symbol and prices.';return;}const i=state.watch.findIndex(w=>w.symbol===symbol);const entry={symbol,price,ref};if(i<0)state.watch.push(entry);else state.watch[i]=entry;$('optWatchStatus').textContent='Scenario saved.';save();renderWatch();scan();});
   $('optScanForm').addEventListener('submit',e=>{e.preventDefault();scan();});
-  if(typeof showView==='function'){showView=function(name){const target=$('view-'+name);if(!target)return;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el===target));document.querySelectorAll('.tab').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'smooth'}));};}
+  if(typeof showView==='function'){showView=function(name){const target=$('view-'+name);if(!target)return;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el===target));document.querySelectorAll('.tab').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});requestAnimationFrame(()=>{target.scrollIntoView({block:'start',behavior:'smooth'});if(name==='options'){const box=target.querySelector('.opt-tablebox');if(box&&box.scrollWidth>box.clientWidth)box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;}});};}
   function notice(){const n=$('rol-global-translation-status');if(!n||n.hidden||$('academy-translation-dismiss'))return;const b=button('×',()=>{n.hidden=true;},'');b.id='academy-translation-dismiss';b.setAttribute('aria-label','Dismiss translation notice');n.prepend(b);}
   const watchNotice=new MutationObserver(notice);watchNotice.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});notice();
   window.addEventListener('rol-global-symbol-change',event=>{const symbol=String(event.detail?.symbol||'').toUpperCase().split(':').pop();if(validSymbol(symbol)){$('optSymbol').value=symbol;selected=null;$('optChain').replaceChildren();$('optSelected').textContent='Active symbol changed. Set a hypothetical underlying price and rebuild.';$('optChainStatus').textContent='No market price supplied.';risk();}});
+  $('optSymbol').addEventListener('input',setMarketLinks);
+  $('symbol')?.addEventListener('input',setMarketLinks);
+  window.addEventListener('rol-global-symbol-change',setMarketLinks);
   build();renderPositions();renderWatch();scan();
 })();
 </script>
