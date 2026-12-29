@@ -92,6 +92,31 @@
     }
     @media (min-width: 601px) { #academy-mobile-help { display: none; } }
   </style>
+
+<style id="academy-options-style">
+  .view{scroll-margin-top:100px}
+  #view-options .opt-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+  #view-options .opt-side{display:grid;gap:16px;min-width:0}
+  #view-options .opt-card{min-width:0;overflow-wrap:anywhere}
+  #view-options h3{margin:0 0 12px}
+  #view-options .opt-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+  #view-options .opt-fields label{display:grid;gap:6px;min-width:0;color:#bac8d2}
+  #view-options input,#view-options select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;background:#0b1018;color:#f3f6fa;border:1px solid #35434f;border-radius:10px;padding:9px}
+  #view-options .opt-wide{grid-column:1/-1}
+  #view-options .opt-tablebox{overflow-x:auto;margin:12px 0}
+  #view-options .opt-table{width:100%;border-collapse:collapse;text-align:center}
+  #view-options .opt-table th,#view-options .opt-table td{border-bottom:1px solid #2c3742;padding:6px}
+  #view-options .opt-choice,#view-options .opt-small{color:#b9f6db;background:#112d26;border:1px solid #3e7361;border-radius:9px;min-height:44px;padding:7px 10px;cursor:pointer}
+  #view-options .opt-choice[aria-pressed=true]{background:#37eaa0;color:#07140f}
+  #view-options .opt-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid #2c3742}
+  #view-options .opt-row span{flex:1 1 120px}
+  #view-options .opt-row input{width:110px}
+  #optRisk{color:#b9f6db;margin:0}
+  #rol-global-translation-status:not([hidden]){box-sizing:border-box;overflow-wrap:anywhere}
+  #academy-translation-dismiss{display:inline-flex;align-items:center;justify-content:center;float:right;min-width:44px;min-height:44px;margin:0 0 6px 8px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-size:22px}
+  @media(max-width:900px){#view-options .opt-layout{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:600px){.view{scroll-margin-top:12px}main.shell .tab[data-view=options]{grid-column:1/-1}#view-options .opt-fields{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -122,6 +147,7 @@
       <button class="tab" data-view="simulator">Trade Lab</button>
       <button class="tab" data-view="journal">Journal</button>
       <button class="tab" data-view="learn">Learn</button>
+      <button class="tab" data-view="options">Options Lab</button>
     </nav>
     <div id="academy-mobile-help" aria-label="Learning assistants"></div>
 
@@ -214,7 +240,7 @@
         <article class="lesson-card"><span class="lesson-num">03</span><h3>Entry and invalidation</h3><p>Define the idea, the entry condition, and the price or condition that disproves it.</p><span class="lesson-status">Plan the trade</span></article>
         <article class="lesson-card"><span class="lesson-num">04</span><h3>Review without hindsight</h3><p>Record the plan before the outcome, then assess whether you followed your rules.</p><span class="lesson-status">Build consistency</span></article>
       </div>
-      <div class="rule-box"><strong>Next phases</strong><p>Historical replay with licensed data, options simulation, family learner accounts, shared progress, and eventual connection to the RO’Lyfe Tactical Intelligence Center will be added only after the foundation is tested.</p></div>
+      <div class="rule-box"><strong>Next phases</strong><p>Historical replay with licensed data, family learner accounts, shared progress, and eventual connection to the RO’Lyfe Tactical Intelligence Center will be added only after the foundation is tested.</p></div>
     </section>
     <!-- RO'Lyfe Advanced Mode -->
 <section class="panel advanced-toolbar">
@@ -229,7 +255,7 @@
   </label>
   <div class="advanced-actions">
     <button class="primary-btn" id="openChart" type="button">Open Pop-up Chart</button>
-    <button class="primary-btn" id="openOptions" type="button">Open Options Chain</button>
+    <button class="primary-btn" id="openEmbeddedOptions" data-jump="options" type="button">Open Options Lab</button>
   </div>
 </section>
 
@@ -272,11 +298,61 @@
   <p class="small-note">The chart opens an external website. Availability and data are controlled by that provider.</p>
 </dialog>
 
+
+    <section class="view" id="view-options">
+      <div class="section-heading"><div><p class="eyebrow">VIRTUAL EXECUTION</p><h2>Options Lab</h2></div><span class="tag">Practice only · no market feed</span></div>
+      <p class="small-note">All prices are manually entered or modeled, not actual quotes. This separate virtual wallet starts at $10,000. Long calls and puts only; no orders, exercise, assignment, fees or brokerage connection.</p>
+      <div class="opt-layout">
+        <article class="panel opt-card">
+          <h3>Options chain</h3>
+          <form id="optScenario" class="opt-fields">
+            <label>Symbol<input id="optSymbol" value="AXP" maxlength="12" required></label>
+            <label>Hypothetical underlying ($)<input id="optSpot" type="number" min=".01" max="100000" step=".01" value="100" required></label>
+            <label>Days to expiration<input id="optDays" type="number" min="1" max="365" step="1" value="30" required></label>
+            <label>Assumed volatility (%)<input id="optVol" type="number" min="1" max="300" value="30" required></label>
+            <button class="primary-btn opt-wide" type="submit">Build practice chain</button>
+          </form>
+          <p class="small-note">Illustrative theoretical premiums per share; zero interest and dividends assumed. Select a call or put to prepare a virtual ticket.</p>
+          <div class="opt-tablebox"><table class="opt-table"><thead><tr><th>Call ($)</th><th>Strike ($)</th><th>Put ($)</th></tr></thead><tbody id="optChain"></tbody></table></div>
+          <p id="optChainStatus" class="small-note" role="status"></p>
+          <h3>Practice ticket</h3>
+          <form id="optTicket" class="opt-fields">
+            <p id="optSelected" class="opt-wide muted">Select a contract in the chain.</p>
+            <label>Contracts (100 shares each)<input id="optQty" type="number" value="1" min="1" max="1000" step="1" required></label>
+            <label>Practice premium / share ($)<input id="optPremium" type="number" min=".01" max="100000" step=".01" required></label>
+            <p id="optRisk" class="opt-wide" role="status"></p>
+            <button class="primary-btn opt-wide" type="submit" id="optSubmit" disabled>Record simulated purchase</button>
+          </form>
+          <p id="optMessage" class="small-note" role="status"></p>
+          <h3>Virtual wallet: <span id="optCash">$10,000.00</span></h3>
+          <div id="optPositions"></div>
+          <details><summary>Closed practice trades</summary><div id="optHistory"></div></details>
+        </article>
+        <aside class="opt-side">
+          <article class="panel opt-card"><h3>Watchlist</h3><p class="small-note">Save hypothetical prices on this device. Select a ticker to open its scenario.</p>
+            <form id="optWatchForm" class="opt-fields">
+              <label>Symbol<input id="optWatchSymbol" required maxlength="12" placeholder="SPY"></label>
+              <label>Scenario price ($)<input id="optWatchPrice" type="number" min=".01" max="100000" step=".01" required></label>
+              <label>Reference price ($)<input id="optWatchRef" type="number" min=".01" max="100000" step=".01" required></label>
+              <button class="primary-btn opt-wide" type="submit">Add / update symbol</button>
+            </form><div id="optWatchRows"></div><p id="optWatchStatus" class="small-note" role="status"></p>
+          </article>
+          <article class="panel opt-card"><h3>Practice scanner</h3><p class="small-note">Scans only your saved scenario prices, not the live market.</p>
+            <form id="optScanForm" class="opt-fields">
+              <label>Minimum move (%)<input id="optThreshold" type="number" min="0" max="100000" step=".1" value="2" required></label>
+              <label>Direction<select id="optDirection"><option value="all">Either</option><option value="up">Up</option><option value="down">Down</option></select></label>
+              <button type="submit" class="primary-btn opt-wide">Scan watchlist</button>
+            </form><div id="optScanResults" aria-live="polite"></div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
 <!-- Advanced options -->
 <section id="advancedPanel" class="panel advanced-panel" hidden>
   <h3>Advanced Practice Tools</h3>
   <p>Review your planned entry, invalidation level, position size, and maximum hypothetical risk before recording a practice trade.</p>
-  <p class="small-note">Options are not simulated in this version. Review an external options chain for educational purposes only.</p>
+  <p class="small-note">The Options Lab includes modeled long calls and puts, a personal scenario watchlist, and a practice scanner. No live quotes or real orders.</p>
 </section>
     <footer><span>RO’Lyfe Family Wealth & Trading Academy™</span><span>Learn first. Protect capital. Build with purpose.</span></footer>
   </main>
@@ -383,6 +459,45 @@
   document.addEventListener("DOMContentLoaded",sync,{once:true});
   new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
   sync();
+})();
+</script>
+
+<script id="academy-options-script">
+(() => {
+  const $=id=>document.getElementById(id);
+  const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const num=id=>Number($(id).value);
+  const validSymbol=s=>/^[A-Z0-9.-]{1,12}$/.test(s);
+  const sym=id=>$(id).value.trim().toUpperCase();
+  const stateKey='rolyfeAcademyOptionsPracticeV1';
+  let state={cash:10000,positions:[],history:[],watch:[]};
+  try { const saved=JSON.parse(localStorage.getItem(stateKey)||'null'); if(saved&&Number.isFinite(saved.cash)&&['positions','history','watch'].every(k=>Array.isArray(saved[k])))state=saved; } catch(_){}
+  const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify(state));return true;}catch(_){$('optMessage').textContent='Storage unavailable: changes remain in this tab only.';return false;}};
+  let selected=null, scenario=null;
+  function cdf(x){const z=Math.abs(x),t=1/(1+.2316419*z),p=1-Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x<0?1-p:p;}
+  function premium(s,k,t,v,type){const d1=(Math.log(s/k)+v*v*t/2)/(v*Math.sqrt(t)),d2=d1-v*Math.sqrt(t);return Math.max(0,type==='Call'?s*cdf(d1)-k*cdf(d2):k*cdf(-d2)-s*cdf(-d1));}
+  function button(label,fn,cls='opt-small'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b;}
+  function line(parent,text){const r=document.createElement('div');r.className='opt-row';const span=document.createElement('span');span.textContent=text;r.append(span);parent.append(r);return r;}
+  function selectContract(type,strike,p,b){selected={...scenario,type,strike};$('optSelected').textContent=selected.symbol+' · '+type+' · '+money(strike)+' strike · '+selected.days+' days';$('optPremium').value=Math.max(.01,p).toFixed(2);document.querySelectorAll('#optChain button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));risk();}
+  function build(){const symbol=sym('optSymbol'),spot=num('optSpot'),days=num('optDays'),vol=num('optVol');if(!validSymbol(symbol)||!(spot>0&&spot<=100000&&Number.isInteger(days)&&days>=1&&days<=365&&vol>=1&&vol<=300)){ $('optChainStatus').textContent='Enter valid scenario values.';return;}scenario={symbol,spot,days,vol};selected=null;$('optSelected').textContent='Select a contract in the chain.';$('optPremium').value='';const tbody=$('optChain');tbody.replaceChildren();const interval=Math.max(.01,Math.round(spot*.05*100)/100);for(let i=-3;i<=3;i++){const strike=Math.max(.01,Math.round((spot+i*interval)*100)/100);const row=tbody.insertRow();for(const type of ['Call','Strike','Put']){const td=row.insertCell();if(type==='Strike'){td.textContent=money(strike);continue;}const p=Math.round(premium(spot,strike,days/365,vol/100,type)*100)/100;const b=button(money(p),()=>selectContract(type,strike,p,b),'opt-choice');b.setAttribute('aria-label','Select '+type+' at '+money(strike)+' strike, modeled premium '+money(p));b.setAttribute('aria-pressed','false');td.append(b);}}
+    $('optChainStatus').textContent=symbol+' · hypothetical '+money(spot)+' · '+days+' days · '+vol+'% assumed volatility';risk();}
+  function risk(){const q=num('optQty'),p=num('optPremium'),valid=selected&&Number.isInteger(q)&&q>0&&q<=1000&&p>=.01&&p<=100000;const cost=Math.round(q*p*100*100)/100;$('optSubmit').disabled=!valid||cost>state.cash;$('optRisk').textContent=valid?'Maximum premium loss: '+money(cost)+' · Expiry break-even: '+money(selected.type==='Call'?selected.strike+p:selected.strike-p)+(cost>state.cash?' · Insufficient virtual cash.':''):'Choose a contract and valid premium/quantity.';}
+  function renderPositions(){ $('optCash').textContent=money(state.cash);const root=$('optPositions');root.replaceChildren();if(!state.positions.length)line(root,'No open practice contracts.');state.positions.forEach((p,i)=>{const row=line(root,p.symbol+' '+p.type+' '+money(p.strike)+' · '+p.days+' days at entry · '+p.qty+' contract(s) · Entry '+money(p.premium));const input=document.createElement('input');input.type='number';input.min='0';input.max='100000';input.step='.01';input.placeholder='Exit premium';input.setAttribute('aria-label','Hypothetical exit premium per share');row.append(input,button('Close practice',()=>{const v=Number(input.value);if(input.value===''||!Number.isFinite(v)||v<0||v>100000){$('optMessage').textContent='Enter a valid hypothetical exit premium.';return;}const proceeds=Math.round(v*p.qty*100*100)/100;state.cash=Math.round((state.cash+proceeds)*100)/100;state.positions.splice(i,1);state.history.unshift({...p,exit:v,pnl:Math.round((proceeds-p.cost)*100)/100,closed:new Date().toISOString()});$('optMessage').textContent='Simulated position closed.';save();renderPositions();risk();}));});const history=$('optHistory');history.replaceChildren();if(!state.history.length)line(history,'No closed trades.');state.history.forEach(p=>line(history,p.symbol+' '+p.type+' '+money(p.strike)+' · Practice P/L '+money(p.pnl)+' · '+new Date(p.closed).toLocaleDateString()));}
+  function move(w){return (w.price/w.ref-1)*100;}
+  function loadWatch(w){$('optSymbol').value=w.symbol;$('optSpot').value=w.price;build();$('optScenario').scrollIntoView({block:'start',behavior:'smooth'});}
+  function renderWatch(){const root=$('optWatchRows');root.replaceChildren();if(!state.watch.length)line(root,'No saved symbols yet.');state.watch.forEach((w,i)=>{const r=line(root,w.symbol+' · '+money(w.price)+' · '+move(w).toFixed(2)+'%');r.append(button('Load',()=>loadWatch(w)),button('Remove',()=>{state.watch.splice(i,1);save();renderWatch();scan();}));});}
+  function scan(){const threshold=num('optThreshold'),direction=$('optDirection').value,root=$('optScanResults');root.replaceChildren();if(!Number.isFinite(threshold)||threshold<0){line(root,'Enter a valid minimum move.');return;}const hits=state.watch.filter(w=>Math.abs(move(w))>=threshold&&(direction==='all'||(direction==='up'?move(w)>0:move(w)<0))).sort((a,b)=>Math.abs(move(b))-Math.abs(move(a)));if(!hits.length)line(root,'No matching scenario symbols.');hits.forEach(w=>line(root,w.symbol+' · '+move(w).toFixed(2)+'%').append(button('Load',()=>loadWatch(w))));}
+  $('optScenario').addEventListener('submit',e=>{e.preventDefault();build();});
+  for(const id of ['optSymbol','optSpot','optDays','optVol'])$(id).addEventListener('input',()=>{selected=null;$('optSelected').textContent='Build the new scenario and select a contract.';$('optChain').replaceChildren();$('optChainStatus').textContent='Scenario changed; rebuild to see modeled premiums.';risk();});
+  for(const id of ['optQty','optPremium'])$(id).addEventListener('input',risk);
+  $('optTicket').addEventListener('submit',e=>{e.preventDefault();risk();if($('optSubmit').disabled)return;const qty=num('optQty'),premium=num('optPremium'),cost=Math.round(qty*premium*100*100)/100;state.cash=Math.round((state.cash-cost)*100)/100;state.positions.push({...selected,qty,premium,cost,opened:new Date().toISOString()});$('optMessage').textContent='Virtual purchase recorded. No order sent.';save();renderPositions();risk();});
+  $('optWatchForm').addEventListener('submit',e=>{e.preventDefault();const symbol=sym('optWatchSymbol'),price=num('optWatchPrice'),ref=num('optWatchRef');if(!validSymbol(symbol)||!(price>0&&price<=100000&&ref>0&&ref<=100000)){$('optWatchStatus').textContent='Enter a valid symbol and prices.';return;}const i=state.watch.findIndex(w=>w.symbol===symbol);const entry={symbol,price,ref};if(i<0)state.watch.push(entry);else state.watch[i]=entry;$('optWatchStatus').textContent='Scenario saved.';save();renderWatch();scan();});
+  $('optScanForm').addEventListener('submit',e=>{e.preventDefault();scan();});
+  if(typeof showView==='function'){showView=function(name){const target=$('view-'+name);if(!target)return;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el===target));document.querySelectorAll('.tab').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'smooth'}));};}
+  function notice(){const n=$('rol-global-translation-status');if(!n||n.hidden||$('academy-translation-dismiss'))return;const b=button('×',()=>{n.hidden=true;},'');b.id='academy-translation-dismiss';b.setAttribute('aria-label','Dismiss translation notice');n.prepend(b);}
+  const watchNotice=new MutationObserver(notice);watchNotice.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});notice();
+  window.addEventListener('rol-global-symbol-change',event=>{const symbol=String(event.detail?.symbol||'').toUpperCase().split(':').pop();if(validSymbol(symbol)){$('optSymbol').value=symbol;selected=null;$('optChain').replaceChildren();$('optSelected').textContent='Active symbol changed. Set a hypothetical underlying price and rebuild.';$('optChainStatus').textContent='No market price supplied.';risk();}});
+  build();renderPositions();renderWatch();scan();
 })();
 </script>
 </body>
