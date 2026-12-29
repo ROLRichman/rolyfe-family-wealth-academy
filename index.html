@@ -10,6 +10,62 @@
   <script src="https://rolrichman.github.io/rolyfe-personal-trading-desk/shared/rolyfe-global-tools.js?v=20261115-5" defer></script>
 <script src="https://rolrichman.github.io/rolyfe-personal-trading-desk/shared/atlas-local.js?v=20261115-3" defer></script>
 <script src="https://rolrichman.github.io/rolyfe-personal-trading-desk/shared/atlas-universal.js?v=20261127-mobile1" defer></script>
+  <style id="rolyfe-academy-mobile-layout">
+    /* Academy-only responsive override for the shared injected toolbar. */
+    @media (max-width: 900px) {
+      html, body { width: 100%; max-width: 100%; }
+      body > .topbar {
+        display: grid; grid-template-columns: minmax(0,1fr) auto;
+        gap: 8px 10px; width: 100%; max-width: 100%; padding: 10px 14px;
+      }
+      body > .topbar > .brand { min-width: 0; }
+      body > .topbar > .brand > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+      body > .topbar > .brand > .brand-mark { flex: 0 0 36px; height: 36px; }
+      body > .topbar > .mode-pill { min-width: 0; max-width: 132px; white-space: normal; text-align: center; }
+      body > .topbar > #rol-global-tools {
+        grid-column: 1 / -1; width: 100%; min-width: 0; max-width: 100%;
+        flex-wrap: wrap; justify-content: space-between; gap: 6px;
+        overflow: visible !important;
+      }
+      body > .topbar #rol-global-tools .rol-global-compact,
+      body > .topbar #rol-global-tools .rol-global-accessibility {
+        flex: 1 1 auto; min-width: 0; max-width: 100%; padding: 0; flex-wrap: wrap;
+      }
+      body > .topbar #rol-global-tools .rol-global-accessibility { justify-content: flex-end; }
+      body > .topbar #rol-global-tools .rol-global-language-control { margin: 0; min-width: 0; }
+      body > .topbar #rol-global-tools .rol-global-compact-meta { flex-wrap: wrap; }
+      body > .topbar #rol-global-tools .rol-global-compact button,
+      body > .topbar #rol-global-tools .rol-global-accessibility button,
+      body > .topbar #rol-global-tools .rol-global-accessibility select { min-height: 40px; }
+      body > .topbar #rol-global-tools .rol-global-content {
+        left: 0; right: 0; width: 100%; max-width: 100%;
+        grid-template-columns: minmax(0,1fr); max-height: 58vh; overflow-y: auto;
+      }
+      body > main.shell { width: 100%; max-width: 100%; min-width: 0; margin-inline: auto; }
+      main.shell > section, main.shell > nav, main.shell > footer,
+      main.shell .hero > div, main.shell .section-heading > div { min-width: 0; }
+      main.shell .hero, main.shell .two-col { grid-template-columns: minmax(0,1fr); }
+      main.shell .section-heading { flex-wrap: wrap; }
+      main.shell .tabs { max-width: 100%; }
+      main.shell .tab { flex: 1 0 auto; min-height: 44px; padding: 10px 12px; }
+      main.shell .metric-card { overflow-wrap: anywhere; }
+    }
+    @media (max-width: 600px) {
+      body > main.shell { padding-inline: 14px; padding-bottom: 156px; }
+      body > .topbar #rol-global-tools .rol-global-compact-brand { display: none; }
+      body > .topbar #rol-global-tools .rol-global-compact-symbol small { display: none; }
+      body > .topbar #rol-global-tools .rol-global-accessibility { justify-content: flex-start; }
+      body > .topbar #rol-global-tools .rol-global-accessibility select { min-width: 75px; max-width: 115px; }
+      body > .topbar #rol-global-tools .rol-global-accessibility button { white-space: normal; }
+      main.shell .tab { flex: 1 1 auto; padding-inline: 7px; font-size: 13px; }
+      main.shell .advanced-toolbar { grid-template-columns: minmax(0,1fr); }
+      main.shell .field-row { grid-template-columns: minmax(0,1fr); }
+      main.shell .hero-card strong { overflow-wrap: anywhere; }
+      #rol-atlas-launch { bottom: calc(65px + env(safe-area-inset-bottom, 0px)) !important; }
+      #aiLauncher { left: 14px; right: auto; bottom: calc(65px + env(safe-area-inset-bottom, 0px)); }
+      #aiPanel { left: 14px; right: 14px; width: auto; bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
